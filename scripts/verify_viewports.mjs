@@ -104,7 +104,7 @@ async function run() {
     }
 
     // Check landing page theme toggle works in this viewport
-    const themeBtn = page.locator("#landingThemeToggleBtn");
+    const themeBtn = page.locator('[data-theme-cycle="true"], #landingThemeToggleBtn').first();
     if (await themeBtn.isVisible()) {
       await themeBtn.click();
       const theme = await page.evaluate(() => document.documentElement.getAttribute("data-theme"));

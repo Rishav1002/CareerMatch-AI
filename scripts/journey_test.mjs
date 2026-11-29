@@ -68,7 +68,7 @@ console.log("==================================================");
   try {
     // 1. Load Application
     console.log(`\n[1/7] Navigating to ${baseUrl}/ ...`);
-    await page.goto(`${baseUrl}/`, { waitUntil: "networkidle" });
+    await page.goto(`${baseUrl}/`, { waitUntil: "load" });
     await page.waitForFunction(() => window.__cmBooted === true, { timeout: 10000 });
     console.log("PASS: Application booted successfully (__cmBooted = true).");
 
@@ -110,11 +110,11 @@ console.log("==================================================");
     // Wait for report DOM to populate
     await page.waitForFunction(() => {
       const score = document.getElementById("spotlightScoreNum");
-      return score && score.textContent.trim().length > 0;
+      return score && /\d/.test(score.textContent || "");
     }, { timeout: 10000 });
 
     const scoreText = await page.textContent("#spotlightScoreNum");
-    console.log(`PASS: Rendered overall match score: ${scoreText.trim()}%`);
+    console.log(`PASS: Rendered overall match score: ${scoreText.trim()}`);
 
     const matchedCount = await page.textContent("#reportMatchedCountBadge");
     const missingCount = await page.textContent("#reportMissingCountBadge");
@@ -126,10 +126,12 @@ console.log("==================================================");
     // 5. Check Adaptive Roadmap Screen
     console.log("\n[5/7] Navigating to Adaptive Roadmap (#/roadmap)...");
     await page.evaluate(() => { window.location.hash = "#/roadmap"; });
-    await page.waitForTimeout(800);
+    await page.waitForFunction(() => {
+      return document.querySelectorAll(".rm-stage-row, .rm-hub-node, .rm-branch-leaf, .roadmap-stage-column, .roadmap-node-card").length > 0;
+    }, { timeout: 15000 });
 
     const hasStages = await page.evaluate(() => {
-      return document.querySelectorAll(".roadmap-stage-column, .roadmap-node-card, .timeline-item").length > 0;
+      return document.querySelectorAll(".rm-stage-row, .rm-hub-node, .rm-branch-leaf, .roadmap-stage-column, .roadmap-node-card").length > 0;
     });
     console.log(`PASS: Roadmap milestones rendered (nodes count > 0: ${hasStages})`);
     await page.screenshot({ path: path.join(SCREENSHOT_DIR, "roadmap.png"), fullPage: false });
@@ -146,22 +148,30 @@ console.log("==================================================");
     await page.screenshot({ path: path.join(SCREENSHOT_DIR, "Job-Market.png"), fullPage: false });
     console.log("PASS: ATS and Market views rendered.");
 
-    // 7. Verify Theme Toggle and i18n Language Switch
-    console.log("\n[7/7] Testing UI controls (Theme toggle & Language switch)...");
-    const initialTheme = await page.evaluate(() => document.documentElement.getAttribute("data-theme"));
+    // 7. Verify Theme Toggle
+    console.log("\n[7/7] Testing UI controls (Theme cycle)...");
+    const initialPref = await page.evaluate(() => document.documentElement.getAttribute("data-theme-pref") || document.documentElement.getAttribute("data-theme"));
     await page.evaluate(() => {
-      const btn = document.getElementById("topbarThemeToggleBtn") || document.getElementById("landingThemeToggleBtn");
+      const btn = document.querySelector('[data-theme-cycle="true"]') || document.getElementById("topbarThemeToggleBtn") || document.getElementById("landingThemeToggleBtn");
       btn?.click();
     });
     await page.waitForTimeout(300);
-    const toggledTheme = await page.evaluate(() => document.documentElement.getAttribute("data-theme"));
-    console.log(`PASS: Theme toggle flipped from '${initialTheme}' to '${toggledTheme}'.`);
+    const toggledPref = await page.evaluate(() => document.documentElement.getAttribute("data-theme-pref") || document.documentElement.getAttribute("data-theme"));
+    console.log(`PASS: Theme cycle flipped from '${initialPref}' to '${toggledPref}'.`);
 
-    // Switch back
+    // Cycle back to original preference
     await page.evaluate(() => {
-      const btn = document.getElementById("topbarThemeToggleBtn") || document.getElementById("landingThemeToggleBtn");
+      const btn = document.querySelector('[data-theme-cycle="true"]') || document.getElementById("topbarThemeToggleBtn") || document.getElementById("landingThemeToggleBtn");
+      btn?.click();
       btn?.click();
     });
+
+    if (cspViolations.length > 0) {
+      throw new Error(`CSP violations detected: ${cspViolations.join("; ")}`);
+    }
+    if (consoleErrors.length > 0) {
+      throw new Error(`Browser console errors detected: ${consoleErrors.join("; ")}`);
+    }
 
     console.log("\n==================================================");
     console.log("  JOURNEY TEST PASSED: Full Candidate Flow Verified!");

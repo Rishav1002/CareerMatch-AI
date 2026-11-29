@@ -3,6 +3,7 @@
  */
 
 import { store } from "../store.js";
+import { escapeHtml } from "../formatters.js";
 
 export class NotificationsDrawer {
   constructor() {
@@ -132,10 +133,10 @@ export class NotificationsDrawer {
         (n) => `
         <div class="card" style="padding: var(--space-15); ${n.unread ? "border-left: 3px solid var(--brand-accent);" : ""}">
           <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 2px;">
-            <strong style="font-size: 0.9rem; color: var(--text-primary);">${n.title}</strong>
-            <span style="font-family: var(--font-mono); font-size: 0.72rem; color: var(--text-tertiary);">${n.time}</span>
+            <strong style="font-size: 0.9rem; color: var(--text-primary);">${escapeHtml(n.title)}</strong>
+            <span style="font-family: var(--font-mono); font-size: 0.72rem; color: var(--text-tertiary);">${escapeHtml(n.time)}</span>
           </div>
-          <p style="font-size: 0.8125rem; color: var(--text-secondary); margin: 0;">${n.desc}</p>
+          <p style="font-size: 0.8125rem; color: var(--text-secondary); margin: 0;">${escapeHtml(n.desc)}</p>
         </div>
       `
       )

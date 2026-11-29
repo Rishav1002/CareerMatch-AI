@@ -331,25 +331,46 @@ export class AuthManager {
   async restoreSession() {
     try {
       const token = store.get("token");
-      const headers = { Accept: "application/json" };
       if (token) {
-        headers["Authorization"] = `Bearer ${token}`;
+        const res = await fetch("/api/auth/me", {
+          method: "GET",
+          credentials: "same-origin",
+          headers: {
+            Accept: "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+        });
+
+        if (res.ok) {
+          const data = await res.json();
+          if (data && data.user) {
+            store.set("currentUser", data.user);
+            if (data.token) {
+              store.set("token", data.token);
+            }
+            this.updateUserUI(data.user);
+            return;
+          }
+        } else if (res.status === 401) {
+          store.set("token", "");
+          store.set("currentUser", null);
+          this.updateUserUI(null);
+          return;
+        }
       }
 
-      const res = await fetch("/api/auth/me", {
+      // Guest or HttpOnly-cookie session check without triggering 401 console noise
+      const bootRes = await fetch("/api/bootstrap", {
         method: "GET",
         credentials: "same-origin",
-        headers,
+        headers: { Accept: "application/json" },
       });
 
-      if (res.ok) {
-        const data = await res.json();
-        if (data && data.user) {
-          store.set("currentUser", data.user);
-          if (data.token) {
-            store.set("token", data.token);
-          }
-          this.updateUserUI(data.user);
+      if (bootRes.ok) {
+        const bootData = await bootRes.json();
+        if (bootData && bootData.authenticated && bootData.user) {
+          store.set("currentUser", bootData.user);
+          this.updateUserUI(bootData.user);
         }
       }
     } catch (_) {

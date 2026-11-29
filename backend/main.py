@@ -315,6 +315,13 @@ def handle_bootstrap(user_id: Optional[str] = None, owner_id: Optional[str] = No
     active_resume_id = student_profile.get("activeResumeId") if student_profile else None
 
     return {
+        "authenticated": bool(user_id),
+        "user": {
+            "id": user_id,
+            "fullName": student_profile.get("fullName") if student_profile else "Student",
+            "email": student_profile.get("email") if student_profile else "",
+            "role": "student",
+        } if user_id else None,
         "dashboard": get_dashboard_metrics(active_resume_id, owner_id=owner_id),
         "roles": get_roles_catalog(),
         "defaultWeights": DEFAULT_WEIGHTS,
