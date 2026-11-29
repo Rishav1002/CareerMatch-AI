@@ -19,5 +19,6 @@ public/
 bun.lock
 
 .vscode/
+.vercel/
 *.zip
 careermatch.db

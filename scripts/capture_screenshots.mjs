@@ -7,12 +7,19 @@ if (!fs.existsSync(SCREENSHOT_DIR)) {
   fs.mkdirSync(SCREENSHOT_DIR, { recursive: true });
 }
 
+function getLaunchOptions() {
+  const options = { headless: true };
+  if (process.env.CHROME_PATH && fs.existsSync(process.env.CHROME_PATH)) {
+    options.executablePath = process.env.CHROME_PATH;
+  } else if (process.platform === "win32" && fs.existsSync("C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe")) {
+    options.executablePath = "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe";
+  }
+  return options;
+}
+
 async function run() {
   console.log("Launching Playwright Chromium...");
-  const browser = await chromium.launch({
-    headless: true,
-    executablePath: "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
-  });
+  const browser = await chromium.launch(getLaunchOptions());
 
   const BASE_URL = "http://127.0.0.1:3000/#/landing";
 

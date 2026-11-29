@@ -29,8 +29,8 @@
 | :--- | :--- |
 | **Frontend** | Vanilla ES Modules (JavaScript), Modular Tokenized CSS (`tokens.css`, `layout.css`, `views.css`), PWA Manifest & Service Worker (`sw.js`), Zero-Build Architecture |
 | **Backend** | Python 3.12, FastAPI, Uvicorn, Pydantic |
-| **AI & Document Engine** | Google Gemini API (with deterministic fallback), PyMuPDF (`fitz`), `pypdf`, `python-docx`, ReportLab / HTML-to-PDF Resume Renderer |
-| **Database & Auth** | Neon Serverless PostgreSQL (`psycopg2`), Automatic SQLite Fallback, JWT Auth & HMAC-Signed Guest Sessions (`HttpOnly` cookies) |
+| **AI & Document Engine** | Google Gemini API (with deterministic fallback), `pypdf` (production PDF engine) with optional PyMuPDF (`fitz`) acceleration, `python-docx`, ReportLab / HTML-to-PDF Resume Renderer |
+| **Database & Auth** | Neon Serverless PostgreSQL (`psycopg2`), Local Development SQLite Fallback, JWT Auth & HMAC-Signed Guest Sessions (`HttpOnly` cookies) |
 | **Job Market Providers** | Remotive, Arbeitnow, Adzuna, Himalayas, RemoteOK, The Muse (24-hour Neon TTL cache) |
 | **Deployment & Hosting** | Vercel Serverless Functions (`api/`, `vercel.json`) + Neon PostgreSQL |
 | **Testing & CI/CD** | GitHub Actions (`.github/workflows/test.yml`), Pytest, Node.js 20, JSDOM, Playwright (Chromium) |

@@ -21,7 +21,16 @@ if (!fs.existsSync(SCREENSHOT_DIR)) {
   fs.mkdirSync(SCREENSHOT_DIR, { recursive: true });
 }
 
-const chromePath = "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe";
+function getLaunchOptions() {
+  const options = { headless: true };
+  if (process.env.CHROME_PATH && fs.existsSync(process.env.CHROME_PATH)) {
+    options.executablePath = process.env.CHROME_PATH;
+  } else if (process.platform === "win32" && fs.existsSync("C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe")) {
+    options.executablePath = "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe";
+  }
+  return options;
+}
+
 const baseUrl = process.env.BASE_URL || "http://127.0.0.1:3000";
 
 console.log("==================================================");
@@ -29,10 +38,7 @@ console.log("  CareerMatch AI: E2E Browser Journey Test");
 console.log("==================================================");
 
 (async () => {
-  const browser = await chromium.launch({
-    executablePath: chromePath,
-    headless: true,
-  });
+  const browser = await chromium.launch(getLaunchOptions());
 
   const context = await browser.newContext({
     viewport: { width: 1440, height: 900 },

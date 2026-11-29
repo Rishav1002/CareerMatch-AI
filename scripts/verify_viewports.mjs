@@ -1,4 +1,15 @@
+import fs from "node:fs";
 import { chromium } from "playwright";
+
+function getLaunchOptions() {
+  const options = { headless: true };
+  if (process.env.CHROME_PATH && fs.existsSync(process.env.CHROME_PATH)) {
+    options.executablePath = process.env.CHROME_PATH;
+  } else if (process.platform === "win32" && fs.existsSync("C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe")) {
+    options.executablePath = "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe";
+  }
+  return options;
+}
 
 const VIEWPORTS = [
   { name: "Mobile (360px)", width: 360, height: 640 },
@@ -11,10 +22,7 @@ async function run() {
   console.log("  CareerMatch AI: Responsive Multi-Viewport Audit");
   console.log("==================================================");
 
-  const browser = await chromium.launch({
-    headless: true,
-    executablePath: "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
-  });
+  const browser = await chromium.launch(getLaunchOptions());
 
   for (const vp of VIEWPORTS) {
     console.log(`\nTesting ${vp.name}...`);

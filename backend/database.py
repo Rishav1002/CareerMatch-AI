@@ -152,11 +152,12 @@ def get_connection() -> Any:
     Production must use PostgreSQL/Neon exclusively. SQLite is permitted only
     for local development when DATABASE_URL is not configured. A configured but
     unavailable PostgreSQL database must fail closed rather than silently
-    creating a separate local database on Render.
+    creating a separate local database in production.
     """
     db_url = os.environ.get("DATABASE_URL", DATABASE_URL).strip()
     app_env = os.environ.get("APP_ENV", APP_ENV).strip().lower()
-    is_production = app_env == "production"
+    vercel_env = os.environ.get("VERCEL_ENV", "").strip().lower()
+    is_production = app_env == "production" or vercel_env == "production"
 
     if db_url:
         if not (db_url.startswith("postgres://") or db_url.startswith("postgresql://")):
@@ -194,9 +195,9 @@ def get_connection() -> Any:
             "PostgreSQL/Neon connection failed after 3 attempts; refusing to fall back to SQLite."
         ) from last_error
 
-    if is_production and not (db_url or os.environ.get("VERCEL")):
+    if is_production:
         raise RuntimeError(
-            "DATABASE_URL is required in production. Configure the Neon PostgreSQL URL in Render or Vercel."
+            "DATABASE_URL is required in production. Configure the Neon PostgreSQL URL in Vercel environment variables."
         )
 
     try:
